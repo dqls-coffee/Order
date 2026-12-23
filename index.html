@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dickwells Coffee order</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Yellowtail&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14211f);--ink:light-dark(#173f39,#f6e9ec);--soft:light-dark(#54706b,#b3c4c0);--line:light-dark(#dfe7e5,#2f4541);--pink:light-dark(#f6aebf,#8c3f54);--pale:light-dark(#fdeaee,#23322f);--btn:light-dark(#173f39,#f6aebf);--on:light-dark(#fff,#14211f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h2{font-size:24px;line-height:1.2}h3{font-size:16px;margin:26px 0 4px;color:var(--soft);font-weight:600}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.in{max-width:640px;margin:auto;padding-inline:max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--pink)}header .in{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-top:24px}
+header div div{padding-bottom:28px}.brand{font:30px/1 Yellowtail,cursive;margin-bottom:22px}
+h1{font-size:clamp(34px,7vw,50px);line-height:1.05}header svg{width:min(42%,310px);display:block;flex:none}
+</style>
+<header><div class="in"><div><p class="brand">Dickwells Coffee</p><h1 id="cafe">Your order</h1><p>What would you like to order?</p></div>
+<svg viewBox="0 0 310 170" aria-hidden="true">
+<g fill="#173f39"><path d="M8 82h56l6 88H2z"/><path d="M82 48h76l7 122H75z"/><path d="M178 8h96l8 162H170z"/></g>
+<g fill="#0f2f2a"><path d="M52 82h12l6 88H56z"/><path d="M142 48h16l7 122h-19z"/><path d="M254 8h20l8 162h-24z"/></g>
+<g fill="#285f56"><path d="M8 82h56v10H8zM82 48h76v13H82zM178 8h96v16h-96z"/></g>
+<g fill="#fff"><path d="M14 112h38v32H14zM90 88h52v46H90zM186 60h66v62h-66z"/></g>
+<g fill="#173f39" font-family="Figtree,sans-serif" font-weight="700" text-anchor="middle"><text x="33" y="133" font-size="13">200 g</text><text x="116" y="117" font-size="17">500 g</text><text x="219" y="99" font-size="23">1 kg</text></g>
+</svg></div></header>
+<style>
+main{padding-block:12px 48px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}.row strong{font-size:19px;line-height:1.25}
+.q{display:flex;border:1.5px solid var(--ink);border-radius:12px;overflow:hidden;flex:none}.q button{width:48px;height:50px;border:0;background:var(--pale);font-size:26px;line-height:1}
+.q input{width:60px;border:0;text-align:center;background:var(--bg);font-weight:700;font-size:20px;border-radius:0}
+label{display:block;font-weight:600;margin:24px 0 6px}#who,#place{width:100%;height:52px;border:1.5px solid var(--ink);border-radius:12px;background:var(--bg);padding:0 14px}
+.go{display:flex;align-items:center;justify-content:center;min-height:56px;margin-top:16px;border-radius:12px;background:var(--btn);color:var(--on);font-weight:700;font-size:18px;text-decoration:none}
+#msg{margin-top:12px;font-weight:600}#msg:empty{display:none}.note{color:var(--soft);font-size:14px;margin-top:14px}
+</style>
+<main class="in"><div id="list"></div>
+<div id="cafebox" hidden><label for="place">Café or hotel name</label><input id="place" maxlength="60"></div>
+<label for="who">Your name</label><input id="who" autocomplete="name" maxlength="60">
+<a class="go" id="send" href="https://wa.me/" target="_blank" rel="noopener">Send on WhatsApp</a><p id="msg" role="status"></p></main>
+<script>{
+const $=i=>document.getElementById(i),PHONE='',given=(new URLSearchParams(location.search).get('c')||'').trim().slice(0,60),client=()=>given||$('place').value.trim();
+if(given)$('cafe').textContent=given;else $('cafebox').hidden=false;
+const items=[['Coffee Beans 1kg',1],['Coffee Beans 500g',1],['Coffee Beans 200g',1],['Drip Coffee Sachets',25]];
+$('list').innerHTML=items.map(([t,s],n)=>`<div class="row"><strong>${t}</strong><span class="q"><button type="button" data-n="${n}" data-d="${-s}" aria-label="Fewer ${t}">−</button><input id="q${n}" data-n="${n}" inputmode="numeric" value="0" aria-label="${t}, quantity"><button type="button" data-n="${n}" data-d="${s}" aria-label="More ${t}">+</button></span></div>`).join('');
+let q=[0,0,0,0];const num=v=>Math.min(9999,Math.max(0,parseInt(v)||0));
+function draw(){$('msg').textContent='';$('send').href='https://wa.me/'+PHONE+'?text='+encodeURIComponent(`New order: ${client()}\n\n${items.map(([t],n)=>q[n]?`${t} x ${q[n]}`:'').filter(Boolean).join('\n')}\n\nOrdered by: ${$('who').value.trim()}`);}
+function show(){q.forEach((v,n)=>$('q'+n).value=v);draw()}
+$('list').onclick=e=>{const b=e.target.closest('[data-d]');if(b){q[b.dataset.n]=num(q[b.dataset.n]+ +b.dataset.d);show()}};
+document.querySelectorAll('.q input').forEach(i=>{i.onfocus=()=>i.select();i.oninput=()=>{q[i.dataset.n]=num(i.value);draw()};i.onblur=show});
+$('who').oninput=$('place').oninput=draw;
+$('send').onclick=e=>{const p=!q.some(Boolean)?'Please add a quantity first.':!client()?'Please write your café or hotel name.':!$('who').value.trim()?'Please write your name.':'';if(p)e.preventDefault();$('msg').textContent=p||'WhatsApp is opening. Press send there to place your order.'};
+show();
+}</script></body></html>
