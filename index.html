@@ -41,7 +41,7 @@ label{display:block;font-weight:600;margin:24px 0 6px}#who,#place{width:100%;hei
 <label for="who">Your name</label><input id="who" autocomplete="name" maxlength="60">
 <a class="go" id="send" href="https://wa.me/" target="_blank" rel="noopener">Send on WhatsApp</a><p id="msg" role="status"></p></main>
 <script>{
-const $=i=>document.getElementById(i),PHONE='',given=(new URLSearchParams(location.search).get('c')||'').trim().slice(0,60),client=()=>given||$('place').value.trim();
+const $=i=>document.getElementById(i),PHONE='94719767296',given=(new URLSearchParams(location.search).get('c')||'').trim().slice(0,60),client=()=>given||$('place').value.trim();
 if(given)$('cafe').textContent=given;else $('cafebox').hidden=false;
 const items=[['Coffee Beans 1kg',1],['Coffee Beans 500g',1],['Coffee Beans 200g',1],['Drip Coffee Sachets',25]];
 $('list').innerHTML=items.map(([t,s],n)=>`<div class="row"><strong>${t}</strong><span class="q"><button type="button" data-n="${n}" data-d="${-s}" aria-label="Fewer ${t}">−</button><input id="q${n}" data-n="${n}" inputmode="numeric" value="0" aria-label="${t}, quantity"><button type="button" data-n="${n}" data-d="${s}" aria-label="More ${t}">+</button></span></div>`).join('');
