@@ -41,16 +41,18 @@ label{display:block;font-weight:600;margin:24px 0 6px}#who,#place{width:100%;hei
 <label for="who">Your name</label><input id="who" autocomplete="name" maxlength="60">
 <a class="go" id="send" href="https://wa.me/" target="_blank" rel="noopener">Send on WhatsApp</a><p id="msg" role="status"></p></main>
 <script>{
-const $=i=>document.getElementById(i),PHONE='94719767296',given=(new URLSearchParams(location.search).get('c')||'').trim().slice(0,60),client=()=>given||$('place').value.trim();
+const $=i=>document.getElementById(i),PHONE='94719767296',INBOX='https://script.google.com/macros/s/AKfycbyYFvuouTFx2ZHhF6in-0FZQCpEwEFTLfECw1ODHGTTsYmU-93G22UMgbqLQuhYeL87LQ/exec',given=(new URLSearchParams(location.search).get('c')||'').trim().slice(0,60),client=()=>given||$('place').value.trim();
 if(given)$('cafe').textContent=given;else $('cafebox').hidden=false;
 const items=[['Coffee Beans 1kg',1],['Coffee Beans 500g',1],['Coffee Beans 200g',1],['Drip Coffee Sachets',25]];
 $('list').innerHTML=items.map(([t,s],n)=>`<div class="row"><strong>${t}</strong><span class="q"><button type="button" data-n="${n}" data-d="${-s}" aria-label="Fewer ${t}">−</button><input id="q${n}" data-n="${n}" inputmode="numeric" value="0" aria-label="${t}, quantity"><button type="button" data-n="${n}" data-d="${s}" aria-label="More ${t}">+</button></span></div>`).join('');
-let q=[0,0,0,0];const num=v=>Math.min(9999,Math.max(0,parseInt(v)||0));
+let q=[0,0,0,0],last='',ref='';
+function save(){const o={client:client(),who:$('who').value.trim(),q},k=JSON.stringify(o);if(k!==last){last=k;ref=Date.now().toString(36)+Math.random().toString(36).slice(2,8)}fetch(INBOX,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({...o,ref})}).catch(()=>{})}
+const num=v=>Math.min(9999,Math.max(0,parseInt(v)||0));
 function draw(){$('msg').textContent='';$('send').href='https://wa.me/'+PHONE+'?text='+encodeURIComponent(`New order: ${client()}\n\n${items.map(([t],n)=>q[n]?`${t} x ${q[n]}`:'').filter(Boolean).join('\n')}\n\nOrdered by: ${$('who').value.trim()}`);}
 function show(){q.forEach((v,n)=>$('q'+n).value=v);draw()}
 $('list').onclick=e=>{const b=e.target.closest('[data-d]');if(b){q[b.dataset.n]=num(q[b.dataset.n]+ +b.dataset.d);show()}};
 document.querySelectorAll('.q input').forEach(i=>{i.onfocus=()=>i.select();i.oninput=()=>{q[i.dataset.n]=num(i.value);draw()};i.onblur=show});
 $('who').oninput=$('place').oninput=draw;
-$('send').onclick=e=>{const p=!q.some(Boolean)?'Please add a quantity first.':!client()?'Please write your café or hotel name.':!$('who').value.trim()?'Please write your name.':'';if(p)e.preventDefault();$('msg').textContent=p||'WhatsApp is opening. Press send there to place your order.'};
+$('send').onclick=e=>{const p=!q.some(Boolean)?'Please add a quantity first.':!client()?'Please write your café or hotel name.':!$('who').value.trim()?'Please write your name.':'';if(p)e.preventDefault();else save();$('msg').textContent=p||'WhatsApp is opening. Press send there to place your order.'};
 show();
 }</script></body></html>
